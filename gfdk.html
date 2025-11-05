@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>المهام</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding-bottom: 90px;
+    }
+
+    .tasks-box {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 10px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    .task {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.08);
+      padding: 16px;
+      margin-bottom: 16px;
+      border-right: 6px solid #ccc;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .task.done {
+      border-right-color: #27ae60;
+    }
+
+    .task.not-done {
+      border-right-color: #c0392b;
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #2c3e50;
+    }
+
+    .task-status {
+      font-size: 14px;
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .task-status.done {
+      background-color: #eafaf1;
+      color: #27ae60;
+    }
+
+    .task-status.not-done {
+      background-color: #fdecea;
+      color: #c0392b;
+    }
+
+    #loader {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 70vh;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 6px solid #eee;
+      border-top: 6px solid #2c3e50;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background-color: #ffffff;
+      border-top: 2px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 14px 0;
+      box-shadow: 0 -3px 8px rgba(0,0,0,0.1);
+      z-index: 1000;
+      height: 70px;
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #2c3e50;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .bottom-nav button:hover {
+      color: #0077cc;
+    }
+  </style>
+</head>
+<!-- PWA إعدادات -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#f4f4f4">
+
+<!-- iOS Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ابداع">
+<link rel="apple-touch-icon" href="WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg">
+<body>
+
+  <div id="loader"><div class="spinner"></div></div>
+
+  <div class="tasks-box" id="tasksBox" style="display:none;">
+    <h2>المهام</h2>
+    <div id="taskList"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="student-info.html"><button>حسابي</button></a>
+    <a href="tasks.html"><button>المهام</button></a>
+  </nav>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("studentCode");
+      window.location.href = "student-login.html";
+    }
+
+    let code = localStorage.getItem("studentCode");
+    if (!code) {
+      alert("يرجى تسجيل الدخول أولاً");
+      window.location.href = "student-login.html";
+    }
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzLOeQlNF5556sOm3-GdN7c7TCEji5Uuu9iy4r3LCh1vWT_UV2mHrYhOjR5FljZfawhgA/exec?code=' + encodeURIComponent(code);
+
+    fetch(scriptURL)
+      .then(res => res.json())
+      .then(data => {
+        const latest = data[data.length - 1];
+        const taskList = document.getElementById("taskList");
+
+        const tasks = latest.tasks || latest["المهام"] || [];
+        const statuses = latest.status || latest["الحالة"] || [];
+
+        if (!tasks.length || !statuses.length) {
+          taskList.innerHTML = "<p style='text-align:center;'>لا توجد مهام حالياً.</p>";
+        } else {
+          for (let i = 0; i < tasks.length; i++) {
+            const title = tasks[i];
+            const status = statuses[i];
+            const isDone = status === "✅";
+
+            const div = document.createElement("div");
+            div.className = `task ${isDone ? "done" : "not-done"}`;
+            div.innerHTML = `
+              <div class="task-title">${title}</div>
+              <div class="task-status ${isDone ? "done" : "not-done"}">
+                ${isDone ? "تم الإنجاز" : "لم تُنجز بعد"}
+              </div>
+            `;
+            taskList.appendChild(div);
+          }
+        }
+
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("tasksBox").style.display = "block";
+      })
+      .catch(() => {
+        alert("حدث خطأ أثناء جلب البيانات");
+        window.location.href = "student-login.html";
+      });
+
+
+      if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
+    .then(() => console.log('✅ Service Worker تم تسجيله'))
+    .catch(err => console.error('❌ فشل التسجيل', err));
+}
+  </script>
+</body>
+</html>

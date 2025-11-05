@@ -1,0 +1,25 @@
+{
+  "name": "أبداع",
+  "short_name": "أبداع",
+  "description": "وصف قصير لتطبيق الموقع",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f4f4",
+  "theme_color": "#f4f4f4",
+  "icons": [
+    {
+      "src": "WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

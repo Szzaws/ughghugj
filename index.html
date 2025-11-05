@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>تسجيل دخول الطالب</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      justify-content: flex-end;
+      padding: 15px 20px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .lang-toggle button {
+      background: none;
+      border: none;
+      font-weight: bold;
+      font-size: 14px;
+      color: #2c3e50;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .slides {
+      width: 100%;
+      text-align: center;
+    }
+
+    .slides img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .skip-btn {
+      margin: 20px auto;
+      display: block;
+      background-color: #2c3e50;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .center-wrapper {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 400px;
+      width: 90%;
+      background: #fff;
+      padding: 30px 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      text-align: center;
+      display: none;
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background-color: #2c3e50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #34495e;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      padding: 15px 10px;
+      border-top: 1px solid #ccc;
+      background-color: #f9f9f9;
+    }
+
+    @media (max-width: 600px) {
+      .container, .slides {
+        margin: 0;
+        padding: 20px 15px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<!-- PWA إعدادات -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#f4f4f4">
+
+<!-- iOS Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ابداع">
+<link rel="apple-touch-icon" href="WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg">
+
+<body>
+
+  <div class="header">
+    <div class="lang-toggle">
+      <button onclick="setLang('ar')">عربي</button>
+      <button onclick="setLang('en')">English</button>
+    </div>
+  </div>
+
+  <div class="slides" id="slides">
+    <img src="WhatsApp Image 2025-11-02 at 11.13.13 PM.jpeg" alt="شرح 1">
+    <button class="skip-btn" onclick="showForm()">تخطي إلى التسجيل</button>
+  </div>
+
+  <div class="center-wrapper">
+    <div class="container" id="loginFormBox">
+      <h1 id="title">دخول الطالب</h1>
+      <form id="loginForm">
+        <input type="text" id="codeInput" placeholder="أدخل الرقم العشوائي" required>
+        <button type="submit" id="submitBtn">عرض بياناتي</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer">
+    جميع الحقوق محفوظة © عبدالملك 2025
+  </div>
+
+  <script>
+    const savedCode = localStorage.getItem("studentCode");
+    if (savedCode) {
+      window.location.href = `student-info.html?code=${encodeURIComponent(savedCode)}`;
+    }
+
+    function showForm() {
+      document.getElementById("slides").style.display = "none";
+      document.getElementById("loginFormBox").style.display = "block";
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const code = document.getElementById("codeInput").value.trim();
+      if (!code) return;
+
+      const scriptURL = 'https://script.google.com/macros/s/AKfycbzLOeQlNF5556sOm3-GdN7c7TCEji5Uuu9iy4r3LCh1vWT_UV2mHrYhOjR5FljZfawhgA/exec?code=' + encodeURIComponent(code);
+
+      fetch(scriptURL)
+        .then(res => res.json())
+        .then(data => {
+          if (!data || data.length === 0) {
+            alert("لم يتم العثور على الرقم في قاعدة البيانات. يرجى التحقق والمحاولة مرة أخرى.");
+            localStorage.removeItem("studentCode");
+            return;
+          }
+
+          localStorage.setItem("studentCode", code);
+          window.location.href = `student-info.html?code=${encodeURIComponent(code)}`;
+        })
+        .catch(() => {
+          alert("حدث خطأ أثناء الاتصال بالخادم. حاول مرة أخرى.");
+        });
+    });
+
+    function setLang(lang) {
+      if (lang === "en") {
+        document.documentElement.lang = "en";
+        document.documentElement.dir = "ltr";
+        document.getElementById("title").textContent = "Student Login";
+        document.getElementById("codeInput").placeholder = "Enter your access code";
+        document.getElementById("submitBtn").textContent = "View My Info";
+        document.querySelector(".skip-btn").textContent = "Skip to Login";
+        document.querySelector(".footer").textContent = "All rights reserved © Abdulmalik 2025";
+      } else {
+        document.documentElement.lang = "ar";
+        document.documentElement.dir = "rtl";
+        document.getElementById("title").textContent = "دخول الطالب";
+        document.getElementById("codeInput").placeholder = "أدخل الرقم العشوائي";
+        document.getElementById("submitBtn").textContent = "عرض بياناتي";
+        document.querySelector(".skip-btn").textContent = "تخطي إلى التسجيل";
+        document.querySelector(".footer").textContent = "جميع الحقوق محفوظة © عبدالملك 2025";
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => console.log('✅ Service Worker تم تسجيله'))
+        .catch(err => console.error('❌ فشل التسجيل', err));
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>معلومات الطالب</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding-bottom: 90px;
+    }
+
+    .info-box {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 500px;
+      margin: 40px auto;
+      box-shadow: 0 0 12px rgba(0,0,0,0.08);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+
+    .label {
+      font-weight: bold;
+      margin-top: 10px;
+      color: #2c3e50;
+    }
+
+    .value {
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .points {
+      font-weight: bold;
+      padding: 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    .positive {
+      color: #27ae60;
+      background-color: #eafaf1;
+    }
+
+    .negative {
+      color: #c0392b;
+      background-color: #fdecea;
+    }
+
+    #loader {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 70vh;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 6px solid #eee;
+      border-top: 6px solid #2c3e50;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background-color: #ffffff;
+      border-top: 2px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 14px 0;
+      box-shadow: 0 -3px 8px rgba(0,0,0,0.1);
+      z-index: 1000;
+      height: 70px;
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #2c3e50;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .bottom-nav button:hover {
+      color: #0077cc;
+    }
+  </style>
+</head>
+<!-- PWA إعدادات -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#f4f4f4">
+
+<!-- iOS Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ابداع">
+<link rel="apple-touch-icon" href="WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg">
+<body>
+
+  <div id="loader"><div class="spinner"></div></div>
+
+  <div class="info-box" id="infoBox" style="display:none;">
+    <h2>معلومات الطالب</h2>
+    <div class="label">الاسم الكامل:</div><div class="value" id="name"></div>
+    <div class="label">رقم الطالب:</div><div class="value" id="studentId"></div>
+    <div class="label">رقم الهوية:</div><div class="value" id="nationalId"></div>
+    <div class="label">الرقم العشوائي:</div><div class="value" id="randomCode"></div>
+    <div class="label">النقاط الحالية:</div><div class="points" id="points"></div>
+    <div class="label">آخر ملاحظة:</div><div class="value" id="note"></div>
+    <div class="label">اسم الشيخ:</div><div class="value" id="sheikhName"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="student-info.html"><button>حسابي</button></a>
+    <a href="ddde.html"><button>معلومات</button></a>
+  </nav>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("studentCode");
+      window.location.href = "student-login.html";
+    }
+
+    let code = localStorage.getItem("studentCode");
+    if (!code) {
+      alert("يرجى تسجيل الدخول أولاً");
+      window.location.href = "student-login.html";
+    }
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw8sLJbgnTYHgKCXo7l6ERmK3tIfP8kvmUT0EkS_rDC4nXRQiBzz121W62ftM0UBMLfeA/exec?code=' + encodeURIComponent(code);
+
+    fetch(scriptURL)
+      .then(res => res.json())
+      .then(data => {
+        const latest = data[data.length - 1];
+
+        document.getElementById("name").textContent = latest.name;
+        document.getElementById("studentId").textContent = latest.studentId;
+        document.getElementById("nationalId").textContent = latest.nationalId;
+        document.getElementById("randomCode").textContent = latest.randomCode;
+        document.getElementById("note").textContent = latest.note || "لا توجد ملاحظة";
+        document.getElementById("sheikhName").textContent = latest.sheikhName || "غير محدد";
+
+        const points = Number(latest.points) || 0;
+        const pointsBox = document.getElementById("points");
+        pointsBox.textContent = points + " نقطة";
+        if (points > 0) {
+          pointsBox.classList.add("positive");
+        } else if (points < 0) {
+          pointsBox.classList.add("negative");
+        }
+
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("infoBox").style.display = "block";
+      })
+      .catch(() => {
+        alert("حدث خطأ أثناء جلب البيانات");
+        window.location.href = "student-login.html";
+      });
+
+
+      if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
+    .then(() => console.log('✅ Service Worker تم تسجيله'))
+    .catch(err => console.error('❌ فشل التسجيل', err));
+}
+  </script>
+</body>
+</html>

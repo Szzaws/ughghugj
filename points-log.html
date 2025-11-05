@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سجل النقاط</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding-bottom: 80px;
+    }
+
+    .messages-box {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 10px;
+    }
+
+    h2 {
+      font-size: 18px;
+      color: #2c3e50;
+      margin: 20px 0 10px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 6px;
+    }
+
+    .message {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.08);
+      padding: 16px;
+      margin-bottom: 16px;
+      border-right: 6px solid #ccc;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .message.add {
+      border-right-color: #27ae60;
+    }
+
+    .message.deduct {
+      border-right-color: #c0392b;
+    }
+
+    .date {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .points {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .sheikh, .note {
+      font-size: 15px;
+      margin-bottom: 4px;
+      color: #2c3e50;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag.add {
+      background-color: #eafaf1;
+      color: #27ae60;
+    }
+
+    .tag.deduct {
+      background-color: #fdecea;
+      color: #c0392b;
+    }
+
+    #loader {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 70vh;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 6px solid #eee;
+      border-top: 6px solid #2c3e50;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background-color: #ffffff;
+      border-top: 2px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 14px 0;
+      box-shadow: 0 -3px 8px rgba(0,0,0,0.1);
+      z-index: 1000;
+      height: 70px;
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #2c3e50;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .bottom-nav button:hover {
+      color: #0077cc;
+    }
+  </style>
+</head>
+<!-- PWA إعدادات -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#f4f4f4">
+
+<!-- iOS Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ابداع">
+<link rel="apple-touch-icon" href="WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg">
+<body>
+
+  <div id="loader"><div class="spinner"></div></div>
+
+  <div class="messages-box" id="messagesBox" style="display:none;">
+    <h2>اليوم</h2>
+    <div id="todayMessages"></div>
+
+    <h2>أمس</h2>
+    <div id="yesterdayMessages"></div>
+
+    <h2>العمليات السابقة</h2>
+    <div id="olderMessages"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="student-info.html"><button>حسابي</button></a>
+    <a href="points-log.html"><button>سجل النقاط</button></a>
+  </nav>
+
+  <script>
+    function logout() {
+      localStorage.removeItem("studentCode");
+      window.location.href = "student-login.html";
+    }
+
+    let code = localStorage.getItem("studentCode");
+    if (!code) {
+      alert("يرجى تسجيل الدخول أولاً");
+      window.location.href = "student-login.html";
+    }
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw8sLJbgnTYHgKCXo7l6ERmK3tIfP8kvmUT0EkS_rDC4nXRQiBzz121W62ftM0UBMLfeA/exec?code=' + encodeURIComponent(code);
+
+    fetch(scriptURL)
+      .then(res => res.json())
+      .then(entries => {
+        const today = new Date();
+        const yesterday = new Date();
+        yesterday.setDate(today.getDate() - 1);
+
+        const isSameDay = (d1, d2) =>
+          d1.getFullYear() === d2.getFullYear() &&
+          d1.getMonth() === d2.getMonth() &&
+          d1.getDate() === d2.getDate();
+
+        const todayBox = document.getElementById("todayMessages");
+        const yesterdayBox = document.getElementById("yesterdayMessages");
+        const olderBox = document.getElementById("olderMessages");
+
+        if (!Array.isArray(entries) || entries.length === 0) {
+          todayBox.innerHTML = "<p>لا توجد عمليات لهذا الطالب.</p>";
+        } else {
+          entries.forEach(entry => {
+            const entryDate = new Date(entry.date);
+            const points = Number(entry.points) || 0;
+            const typeClass = points > 0 ? "add" : points < 0 ? "deduct" : "";
+            const tagLabel = points > 0 ? "إضافة" : points < 0 ? "خصم" : "عملية";
+
+            const formattedDate = entryDate.toLocaleDateString("ar-EG", {
+              year: "numeric",
+              month: "long",
+              day: "numeric"
+            });
+
+            const div = document.createElement("div");
+            div.className = `message ${typeClass}`;
+            div.innerHTML = `
+              <div class="date">${formattedDate}</div>
+              <div class="tag ${typeClass}">${tagLabel}</div>
+              <div class="points">${points > 0 ? "+" : ""}${points} نقطة</div>
+              <div class="sheikh">من الشيخ: ${entry.sheikhName || "غير محدد"}</div>
+              <div class="note">الملاحظة: ${entry.note || "لا توجد ملاحظة"}</div>
+            `;
+
+            if (isSameDay(entryDate, today)) {
+              todayBox.appendChild(div);
+            } else if (isSameDay(entryDate, yesterday)) {
+              yesterdayBox.appendChild(div);
+            } else {
+              olderBox.appendChild(div);
+            }
+          });
+        }
+
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("messagesBox").style.display = "block";
+      })
+      .catch(() => {
+        alert("حدث خطأ أثناء جلب البيانات");
+        window.location.href = "student-login.html";
+      });
+
+
+
+      if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
+    .then(() => console.log('✅ Service Worker تم تسجيله'))
+    .catch(err => console.error('❌ فشل التسجيل', err));
+}
+  </script>
+</body>
+</html>

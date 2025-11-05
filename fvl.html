@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>موقع عبدالملك 🔔</title>
+
+  <!-- كود OneSignal -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "88ac3b49-5e9f-4707-80e0-27a563147761", // هذا رقم تطبيقك من OneSignal
+        notifyButton: {
+          enable: true, // يفعّل زر الجرس
+          size: 'medium', // حجم الجرس (small - medium - large)
+          theme: 'default', // شكل الزر
+          position: 'bottom-right', // مكانه في الصفحة
+          text: {
+            'tip.state.unsubscribed': '🔔 تفعيل الإشعارات',
+            'tip.state.subscribed': '✅ تم تفعيل الإشعارات',
+            'tip.state.blocked': '🚫 الإشعارات مقفلة',
+            'message.prenotify': 'فعّل التنبيهات للبقاء على اطلاع 🔥',
+            'message.action.subscribed': 'تم الاشتراك في الإشعارات 🎉',
+            'message.action.resubscribed': 'تم إعادة التفعيل ✅',
+            'message.action.unsubscribed': 'تم إلغاء التفعيل 😢',
+          }
+        }
+      });
+    });
+  </script>
+
+  <style>
+    body {
+      font-family: 'Tahoma';
+      background: linear-gradient(to bottom, #101820, #1e1e1e);
+      color: white;
+      text-align: center;
+      margin-top: 100px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>مرحبًا عبدالملك 👋</h1>
+  <p>الإشعارات شغالة 🔥 اضغط على الجرس في الأسفل لتفعيلها.</p>
+</body>
+</html>

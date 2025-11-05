@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الطالب</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #ffffff, #ffffff);
+      margin: 0;
+      padding-bottom: 90px;
+    }
+
+    #loader {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 80vh;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 6px solid #eee;
+      border-top: 6px solid #2c3e50;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .top-bar {
+      background: linear-gradient(to left, #1e6c72, #225c74);
+      color: white;
+      padding: 40px;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      border-bottom: 3px solid #34708b;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .top-section {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .top-section .name {
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .top-section .id,
+    .top-section .date {
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    .topPoints {
+      font-weight: bold;
+      padding: 8px 14px;
+      border-radius: 8px;
+      display: inline-block;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .topPoints.positive {
+      background-color: #27ae60;
+    }
+
+    .topPoints.negative {
+      background-color: #c0392b;
+    }
+
+    .weather {
+      font-size: 15px;
+      font-weight: bold;
+      opacity: 0.9;
+    }
+
+    .main-grid {
+      max-width: 600px;
+      margin: 40px auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 20px;
+      padding: 0 20px;
+    }
+
+    .grid-button {
+      background-color: #ffffff;
+      border: 2px solid #2c3e50;
+      color: #2c3e50;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: 0.3s;
+      text-align: center;
+    }
+
+    .grid-button:hover {
+      background-color: #2c3e50;
+      color: white;
+    }
+
+    .grid-button img {
+      width: 70px;
+      margin-bottom: 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background-color: #ffffff;
+      border-top: 2px solid #ccc;
+      display: flex;
+      justify-content: space-around;
+      padding: 14px 0;
+      box-shadow: 0 -3px 8px rgba(0,0,0,0.1);
+      z-index: 1000;
+      height: 70px;
+    }
+
+    .bottom-nav button {
+      background: none;
+      border: none;
+      font-size: 15px;
+      color: #2c3e50;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bottom-nav button:hover {
+      color: #0077cc;
+    }
+
+    @media (max-width: 600px) {
+      .top-bar { font-size: 15px; flex-direction: column; align-items: flex-start; }
+      .main-grid { grid-template-columns: 1fr 1fr; }
+      .grid-button { font-size: 14px; padding: 12px; }
+    }
+  </style>
+</head>
+<!-- PWA إعدادات -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#ffffff">
+
+<!-- iOS Support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أبداعٍ">
+<link rel="apple-touch-icon" href="WhatsApp Image 2025-11-01 at 11.27.26 PM.jpeg">
+
+
+
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "9f37b9bc-f0b7-413c-af66-dbc186039b6e",
+    });
+  });
+</script>
+
+
+<body>
+
+  <div id="loader"><div class="spinner"></div></div>
+
+  <div id="mainContent" style="display:none;">
+    <div class="top-bar">
+      <div class="top-section">
+        <div class="name" id="topName">الاسم</div>
+        <div class="id" id="topId">الهوية</div>
+      </div>
+      <div class="top-section">
+        <div class="date" id="topDate">التاريخ</div>
+        <div class="topPoints" id="topPoints">النقاط</div>
+      </div>
+      <div class="weather" id="weatherInfo">📍 الدمام | 23° | الشعور: 21°</div>
+    </div>
+
+    <div class="main-grid">
+      <div class="grid-button" onclick="goTo('ddde.html')">
+        <img src="WhatsApp Image 2025-11-02 at 10.36.28 PM.jpeg" alt="معلومات" />
+       
+      </div>
+      <div class="grid-button" onclick="goTo('gfdk.html')">
+        <img src="WhatsApp Image 2025-11-02 at 10.38.46 PM.jpeg" alt="مهام" />
+        
+      </div>
+      <div class="grid-button" onclick="goTo('kuhgj.html')">
+        <img src="WhatsApp Image 2025-11-02 at 10.41.00 PM.jpeg" alt="دردشة" />
+        
+        <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "9f37b9bc-f0b7-413c-af66-dbc186039b6e",
+    });
+  });
+</script>
+      </div>
+      <div class="grid-button" onclick="goTo('fvl.html')">
+        <img src="icons/store.svg" alt="السوق" />
+        السوق
+      </div>
+    </div>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "9f37b9bc-f0b7-413c-af66-dbc186039b6e",
+    });
+  });
+</script>
+    <nav class="bottom-nav">
+      <button onclick="goTo('student-info.html')">الصفحة الرئيسية</button>
+      <button onclick="goTo('points-log.html')">سجل النقاط</button>
+    </nav>
+  </div>
+
+  <script>
+    function goTo(page) {
+      window.location.href = page;
+    }
+
+    function logout() {
+      localStorage.removeItem("studentCode");
+      window.location.href = "student-login.html";
+    }
+
+    let code = new URLSearchParams(window.location.search).get("code");
+    if (code) {
+      localStorage.setItem("studentCode", code);
+    } else {
+      code = localStorage.getItem("studentCode");
+    }
+
+    if (!code) {
+      alert("يرجى تسجيل الدخول أولاً");
+      window.location.href = "student-login.html";
+    }
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzLOeQlNF5556sOm3-GdN7c7TCEji5Uuu9iy4r3LCh1vWT_UV2mHrYhOjR5FljZfawhgA/exec?code=' + encodeURIComponent(code);
+
+    fetch(scriptURL)
+      .then(res => res.json())
+      .then(student => {
+        const latest = student[student.length - 1];
+
+        document.getElementById('topName').textContent = latest.name;
+        document.getElementById('topId').textContent = "الهوية: " + latest.nationalId;
+
+        const today = new Date();
+        const formattedDate = today.toLocaleDateString("ar-EG", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        });
+        document.getElementById("topDate").textContent = formattedDate;
+
+        const points = Number(latest.points) || 0;
+        const topPoints = document.getElementById('topPoints');
+        topPoints.textContent = points + " نقطة";
+        if (points > 0) {
+          topPoints.classList.add("positive");
+        } else if (points < 0) {
+          topPoints.classList.add("negative");
+        }
+
+        document.getElementById("weatherInfo").textContent = "📍 الدمام | 23° | الشعور: 21°";
+
+        // إظهار المحتوى وإخفاء التحميل
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("mainContent").style.display = "block";
+      })
+      .catch(() => {
+        alert("حدث خطأ أثناء جلب البيانات");
+        window.location.href = "student-login.html";
+      });
+
+
+      if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js')
+    .then(() => console.log('✅ Service Worker تم تسجيله'))
+    .catch(err => console.error('❌ فشل التسجيل', err));
+}
+
+
+
+
+
+
+
+  </script>
+
+</body>
+</html>
